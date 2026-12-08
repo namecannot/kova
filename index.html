@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kova – Money, simplified</title>
+<meta name="claude:search" content="Kova is a mobile-first fintech banking demo. Sign in, view a 6,500 USD balance, send money, add funds, see a virtual card and recent activity. Cobalt blue design with light and dark themes, similar to neobank apps like Revolut or Monzo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3fa;--surface:#fff;--text:#0d1226;--muted:#6a7090;--line:#e4e7f2;--brand:#2b4cff;--brand2:#5b78ff;--ok:#0f9d6b;--bad:#e5384f;--chip:#eef1ff;--shadow:0 12px 32px rgba(25,35,90,.09);
+box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080b18;--surface:#121730;--text:#eef0fb;--muted:#8b91b3;--line:#222949;--chip:#1a2145;--shadow:0 12px 32px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#080b18;--surface:#121730;--text:#eef0fb;--muted:#8b91b3;--line:#222949;--chip:#1a2145;--shadow:0 12px 32px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--text);font:400 16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px;border-radius:10px}
+.hide{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1fr;align-items:center;justify-items:center;padding:24px}
+.lwrap{width:100%;max-width:420px}
+.logo{display:flex;align-items:center;gap:10px;font:800 28px "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--brand);display:grid;place-items:center}
+.lwrap h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:44px 0 10px;font-weight:800}
+.lwrap p.sub{color:var(--muted);margin-bottom:28px}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.field{position:relative}
+.field input{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);padding:0 16px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.field input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+.eye{position:absolute;right:6px;top:6px;height:42px;padding:0 12px;border-radius:12px;color:var(--muted);font-size:14px;font-weight:600}
+.btn{width:100%;height:56px;border-radius:18px;background:var(--brand);color:#fff;font-weight:600;font-size:17px;margin-top:24px;transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.err{color:var(--bad);font-size:14px;min-height:22px;margin-top:12px}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.demo{margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--chip);font-size:14px;color:var(--muted)}
+.demo b{color:var(--text);font-weight:600}
+/* app shell */
+#app{display:grid;grid-template-columns:1fr;min-height:100vh}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav .brand{display:none}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 16px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:600}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--brand)}
+main{padding:20px 18px 110px;max-width:760px;width:100%;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.hi{font-size:14px;color:var(--muted)}.top h2{font-size:24px;font-weight:700}
+.ibtn{height:44px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:26px;color:#fff;background:linear-gradient(140deg,#2b4cff,#1a2fb8 70%);box-shadow:0 18px 40px rgba(43,76,255,.35)}
+.hero svg.arcs{position:absolute;right:-60px;top:-60px;width:300px;opacity:.22;pointer-events:none}
+.hero small{opacity:.8;font-size:14px}
+.bal{font:800 clamp(40px,11vw,60px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:14px}
+.pill{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:600;color:#fff}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 26px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:20px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;transition:transform .15s,border-color .2s}
+.act:hover{border-color:var(--brand)}.act:active{transform:scale(.96)}
+.act i{width:42px;height:42px;border-radius:14px;background:var(--chip);color:var(--brand);display:grid;place-items:center}
+.act svg{width:22px;height:22px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.sec h3{font-size:19px}
+.sec button{color:var(--brand);font-weight:600;font-size:14px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:6px 14px;box-shadow:var(--shadow)}
+.tx{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}
+.av{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-weight:700;background:var(--chip);color:var(--brand);flex:none}
+.tx div.m{flex:1;min-width:0}.tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx span{font-size:13px;color:var(--muted)}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}.pos{color:var(--ok)}
+.empty{padding:28px 0;text-align:center;color:var(--muted)}
+/* card view */
+.vcard{aspect-ratio:1.586;max-width:400px;border-radius:26px;padding:24px;color:#fff;background:linear-gradient(135deg,#0d1226,#2b4cff);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px rgba(43,76,255,.3);margin:0 auto 20px}
+.vcard .num{font:600 clamp(18px,5vw,22px) "Bricolage Grotesque",sans-serif;letter-spacing:.12em}
+.vcard .r{display:flex;justify-content:space-between;font-size:14px;opacity:.9}
+.kv{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv span{color:var(--muted)}
+/* modal */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,8,25,.55);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
+.sheet{width:100%;max-width:480px;background:var(--surface);border-radius:28px 28px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fd{from{opacity:0}}
+.sheet h3{font-size:24px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:600;font-size:14px;box-shadow:var(--shadow);animation:up .3s}
+/* desktop */
+@media (min-width:99999px){
+#app{grid-template-columns:250px 1fr}
+nav{position:sticky;top:0;height:100vh;flex-direction:column;justify-content:flex-start;gap:6px;padding:28px 16px;border-top:0;border-right:1px solid var(--line);background:var(--surface)}
+nav .brand{display:flex;align-items:center;gap:10px;font:800 24px "Bricolage Grotesque",sans-serif;margin:0 8px 28px;letter-spacing:-.04em}
+.tab{flex-direction:row;gap:12px;padding:12px 14px;font-size:15px}
+main{padding:36px 40px 60px}
+.scrim{align-items:center}.sheet{border-radius:28px}
+.toast{bottom:32px}
+}
+html,body{height:100%;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
+input{-webkit-user-select:text;user-select:text}
+#phone{position:relative;overflow:hidden;width:100%;height:100vh;height:100dvh;background:var(--bg);transform:translateZ(0)}
+#login,#app{position:absolute;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;min-height:0}
+#login{display:block;padding:16px 18px 28px}
+#app{display:block}
+.sb{display:none}
+.lhero{position:relative;overflow:hidden;border-radius:32px;padding:26px 24px 28px;color:#fff;background:linear-gradient(140deg,#2b4cff,#1a2fb8 70%);box-shadow:0 18px 40px rgba(43,76,255,.3)}
+.lhero .logo{color:#fff}.lhero .mark{background:rgba(255,255,255,.2)}
+.lhero h1{margin:34px 0 8px}.lhero .sub{color:rgba(255,255,255,.8);margin:0}
+.lhero svg.arcs{position:absolute;right:-70px;top:-70px;width:300px;opacity:.2;pointer-events:none}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
+.tab{flex:1;padding:8px 4px}.tab[aria-current="page"]{background:var(--chip)}
+.act:active,.tab:active,.ibtn:active,.row:active{transform:scale(.95)}
+.who{display:flex;align-items:center;gap:12px}
+.pf{width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+.round{width:44px;padding:0;border-radius:50%;display:grid;place-items:center}.round svg{width:22px;height:22px}
+.ltitle{font:800 32px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:8px 0 18px}
+.row{display:flex;justify-content:space-between;width:100%;padding:16px 0;border-bottom:1px solid var(--line);font-weight:600;text-align:left}.row:last-child{border:0}.row span{color:var(--muted);font-weight:400}
+@media (min-width:600px){
+#phone{max-width:520px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+}
+.splash{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(140deg,#2b4cff,#1a2fb8 70%);color:#fff;animation:fd .25s}
+.splash.out{opacity:0;transition:opacity .35s}.splash p{opacity:.85;font-weight:500}
+.pulse{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.12)}}
+.bar{width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:4px;background:#fff;animation:ld 1s ease-in-out infinite}@keyframes ld{0%{margin-left:-40%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="phone"><section id="login">
+  <div class="lwrap" id="lbox"><div class="lhero"><svg class="arcs" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="2"><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="80"/><circle cx="150" cy="150" r="120"/><circle cx="150" cy="150" r="160"/></svg>
+    <div class="logo"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M7 4v16M7 12l9-8M10.5 10l6.5 10"/></svg></span>Kova</div>
+    <h1>Your money, finally simple.</h1>
+    <p class="sub">Sign in to send, save and spend in seconds.</p></div>
+    <label for="u">Username</label>
+    <div class="field"><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your username"></div>
+    <label for="p">Password</label>
+    <div class="field"><input id="p" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="eye" id="eye" type="button" aria-label="Show password">Show</button></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="go" type="button">Sign in</button>
+    
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <nav aria-label="Main">
+    <div class="brand"><span class="mark" style="width:34px;height:34px;border-radius:11px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M7 4v16M7 12l9-8M10.5 10l6.5 10"/></svg></span>Kova</div>
+    <button class="tab" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+    <button class="tab" data-t="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity</button>
+    <button class="tab" data-t="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Card</button>
+  <button class="tab" data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button></nav>
+  <main id="main"></main>
+</div>
+
+</div><script>
+(function(){
+var USER="mize",PASS="msjns7768932562",NAME="Mary Lee Mize";
+var balance=6500;
+var txs=[
+ {n:"TT Tech",d:"Transfer received · Today",a:6500}
+];
+var $=function(s){return document.querySelector(s)};
+var fmt=function(v){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v)};
+var hidden=false,tab="home";
+
+function login(){
+  var u=$("#u").value.trim().toLowerCase(),p=$("#p").value;
+  if(!u||!p){return fail("Enter your username and password.")}
+  if(u===USER&&p===PASS){splash(function(){$("#login").classList.add("hide");$("#app").classList.remove("hide");render();$("#app").scrollTop=0})}
+  else fail("Username or password is incorrect. Try again.");
+}
+var busy=false;
+function splash(done){if(busy)return;busy=true;$("#err").textContent="";var s=document.createElement("div");s.className="splash";s.innerHTML='<div class="mark pulse" style="width:72px;height:72px;border-radius:24px;background:rgba(255,255,255,.2)"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M7 4v16M7 12l9-8M10.5 10l6.5 10"/></svg></div><div class="bar"><i></i></div><p>Signing you in…</p>';$("#phone").appendChild(s);setTimeout(function(){done();s.classList.add("out");setTimeout(function(){s.remove();busy=false},350)},2200)}
+function fail(m){var e=$("#err");e.textContent=m;var b=$("#lbox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+$("#go").onclick=login;
+["#u","#p"].forEach(function(s){$(s).addEventListener("keydown",function(e){if(e.key==="Enter")login()})});
+$("#eye").onclick=function(){var p=$("#p"),s=p.type==="password";p.type=s?"text":"password";this.textContent=s?"Hide":"Show";this.setAttribute("aria-label",s?"Hide password":"Show password")};
+
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){tab=b.dataset.t;document.querySelectorAll(".tab").forEach(function(x){x.removeAttribute("aria-current")});b.setAttribute("aria-current","page");render();$("#app").scrollTop=0}});
+
+function txHtml(list){
+  if(!list.length)return '<div class="empty">No activity yet. Send or add money to get started.</div>';
+  return list.map(function(t){var ini=t.n.replace(/[^A-Za-z ]/g,"").trim().split(" ").slice(0,2).map(function(w){return w[0]}).join("").toUpperCase();
+    return '<div class="tx"><div class="av">'+ini+'</div><div class="m"><b>'+esc(t.n)+'</b><span>'+t.d+'</span></div><div class="amt '+(t.a>0?'pos':'')+'">'+(t.a>0?'+':'−')+fmt(Math.abs(t.a))+'</div></div>'}).join("");
+}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var ic={
+ send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ add:'<path d="M12 5v14M5 12h14"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
+ out:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ic[k]+'</svg>'}
+
+function render(){
+  var m=$("#main"),top=tab==="home"?'<div class="top"><div class="who"><div class="pf">M</div><div><div class="hi">Good day</div><h2>'+NAME+'</h2></div></div><button class="ibtn round" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg></button></div>':'<div class="ltitle">'+({activity:"Activity",card:"Card",me:"Profile"}[tab])+'</div>';
+  if(tab==="home"){
+    m.innerHTML=top+
+    '<div class="hero"><svg class="arcs" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="2"><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="80"/><circle cx="150" cy="150" r="120"/><circle cx="150" cy="150" r="160"/></svg>'+
+    '<small>Total balance</small><div class="bal" id="bal">'+(hidden?"$••••••":fmt(balance))+'</div>'+
+    '<div class="hrow"><span class="pill">USD account</span><button id="tg" style="color:#fff;font-weight:600;opacity:.9">'+(hidden?"Show":"Hide")+' balance</button></div></div>'+
+    '<div class="acts"><button class="act" data-a="send"><i>'+svg("send")+'</i>Send</button><button class="act" data-a="add"><i>'+svg("add")+'</i>Add money</button><button class="act" data-a="card"><i>'+svg("card")+'</i>Card</button><button class="act" data-a="act"><i>'+svg("out")+'</i>Activity</button></div>'+
+    '<div class="sec"><h3>Recent activity</h3><button data-a="act">See all</button></div><div class="list">'+txHtml(txs.slice(0,4))+'</div>';
+    $("#tg").onclick=function(){hidden=!hidden;render()};
+  }else if(tab==="me"){
+    m.innerHTML=top+'<div class="list"><div class="kv"><span>Name</span><b>Mary Lee Mize</b></div><div class="kv"><span>Username</span><b>Mize</b></div><div class="kv"><span>Account</span><b>USD</b></div></div><div class="list" style="margin-top:14px"><button class="row" id="th">Appearance<span>Light or dark</span></button><button class="row" id="lo" style="color:var(--bad)">Sign out</button></div>';
+  }else if(tab==="activity"){
+    var inc=txs.filter(function(t){return t.a>0}).reduce(function(s,t){return s+t.a},0),out=txs.filter(function(t){return t.a<0}).reduce(function(s,t){return s-t.a},0);
+    m.innerHTML=top+'<div class="sec"><h3>All activity</h3></div><div class="acts" style="grid-template-columns:1fr 1fr;margin-top:0"><div class="act" style="align-items:flex-start;padding:16px"><span style="color:var(--muted);font-weight:500">Money in</span><b class="disp pos" style="font-size:22px">'+fmt(inc)+'</b></div><div class="act" style="align-items:flex-start;padding:16px"><span style="color:var(--muted);font-weight:500">Money out</span><b class="disp" style="font-size:22px">'+fmt(out)+'</b></div></div><div class="list">'+txHtml(txs)+'</div>';
+  }else{
+    m.innerHTML=top+'<div class="vcard"><div class="r"><b class="disp">Kova</b><span>Debit</span></div><div class="num">4821 •••• •••• 7305</div><div class="r"><span>MARY LEE MIZE</span><span>09/29</span></div></div><div class="list"><div class="kv"><span>Available to spend</span><b>'+fmt(balance)+'</b></div><div class="kv"><span>Daily limit</span><b>$2,000.00</b></div><div class="kv"><span>Status</span><b class="pos">Active</b></div></div>';
+  }
+  if($("#th"))$("#th").onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+  if($("#lo"))$("#lo").onclick=function(){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#p").value="";$("#err").textContent="";tab="home";document.querySelectorAll(".tab").forEach(function(x){x.removeAttribute("aria-current")});document.querySelector('[data-t="home"]').setAttribute("aria-current","page")};
+  m.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var a=b.dataset.a;if(a==="send"||a==="add")sheet(a);else{tab=a==="act"?"activity":a;document.querySelectorAll(".tab").forEach(function(x){x.toggleAttribute("aria-current",x.dataset.t===tab);if(x.dataset.t===tab)x.setAttribute("aria-current","page")});render()}}});
+}
+
+function lockedSheet(){
+  var L=document.createElement("div");L.className="scrim";
+  L.innerHTML='<div class="sheet" role="alertdialog" aria-modal="true" style="text-align:center"><div class="av" style="width:64px;height:64px;border-radius:22px;margin:0 auto 16px;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 118 0v3"/></svg></div><h3>Account locked</h3><p style="color:var(--muted);margin-top:6px">You can\u2019t make transactions right now. Contact support to unlock your account.</p><button class="btn" id="lk">Got it</button></div>';
+  $("#phone").appendChild(L);
+  L.onclick=function(e){if(e.target===L||e.target.id==="lk")L.remove()};
+  setTimeout(function(){var b=L.querySelector("#lk");if(b)b.focus()},50);
+}
+function sheet(kind){
+  var send=kind==="send",d=document.createElement("div");d.className="scrim";
+  d.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><h3>'+(send?"Send money":"Add money")+'</h3><div style="color:var(--muted)">Available: '+fmt(balance)+'</div>'+
+  (send?'<label for="to">Recipient</label><div class="field"><input id="to" placeholder="Name or email"></div>':'')+
+  '<label for="am">Amount (USD)</label><div class="field"><input id="am" inputmode="decimal" placeholder="0.00"></div><div class="err" id="e2" role="alert"></div>'+
+  '<button class="btn" id="ok" style="margin-top:8px">'+(send?"Send now":"Add money")+'</button><button class="btn" id="no" style="margin-top:10px;background:var(--chip);color:var(--text)">Cancel</button></div>';
+  $("#phone").appendChild(d);
+  var close=function(){d.remove()};
+  d.onclick=function(e){if(e.target===d)close()};
+  d.querySelector("#no").onclick=close;
+  setTimeout(function(){d.querySelector(send?"#to":"#am").focus()},50);
+  d.querySelector("#ok").onclick=function(){
+    var v=parseFloat(d.querySelector("#am").value),to=send?d.querySelector("#to").value.trim():"Top up",e=d.querySelector("#e2");
+    if(send&&!to)return e.textContent="Enter who you are sending to.";
+    if(!(v>0))return e.textContent="Enter an amount greater than 0.";
+    if(send&&v>balance)return e.textContent="That is more than your available balance.";
+    
+    
+    close();lockedSheet();
+  };
+}
+function toast(t){var x=document.createElement("div");x.className="toast";x.textContent=t;$("#phone").appendChild(x);setTimeout(function(){x.remove()},2600)}
+})();
+</script>
+</body>
+</html>
